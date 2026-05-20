@@ -5,134 +5,82 @@
 using namespace KamataEngine;
 
 
-
-//関数プロトタイプ宣言
-ID3DBlob* CompileShader(const std::wstring& filePath, const std::string& shaderModel);
-
-/*
-Microsoft::WRL::ComPtr<ID3D12Resource> CreateRenderTextureResource
-(
-	Microsoft::WRL::ComPtr<ID3D12Device> device,
-	uint32_t width, uint32_t height,
-	DXGI_FORMAT format,
-	const Vector4& clearColor
-)
+//シェーダーコンパイル関数
+ID3DBlob* CompileShader(const std::wstring& filePath, const std::string& shaderModel)
 {
-	// 生成するResourceの設定
-	D3D12_RESOURCE_DESC resourceDesc{};
-	resourceDesc.Width = width;
-	resourceDesc.Height = height;
-	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+	ID3DBlob* shaderBlob = nullptr;
+	ID3DBlob* errorBlob = nullptr;
 
-	// 利用するHeapの設定
-	D3D12_HEAP_PROPERTIES heapProperties{};
-	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-
-
-	D3D12_CLEAR_VALUE clearValue{};
-	clearValue.Format = format;
-	clearValue.Color[0] = clearColor.x;
-	clearValue.Color[1] = clearColor.y;
-	clearValue.Color[2] = clearColor.z;
-	clearValue.Color[3] = clearColor.w;
-
-
-
-	
-	// Resourceの生成
-	ID3D12Resource* resource = nullptr;
-	device->CreateCommittedResource
+	HRESULT hr = D3DCompileFromFile
 	(
-	    &heapProperties, 
-		D3D12_HEAP_FLAG_NONE,
-		&resourceDesc, 
-		D3D12_RESOURCE_STATE_RENDER_TARGET,
-		&clearValue,
-		IID_PPV_ARGS(&resource)
+		//シェーダーファイル名
+	    filePath.c_str(),
+		nullptr, 
+		//インクルード可能にする
+		D3D_COMPILE_STANDARD_FILE_INCLUDE,
+		//エントリーポイント名
+		"main", shaderModel.c_str(), 
+		//デバッグ用設定
+		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
+		0, &shaderBlob, &errorBlob
 	);
 
-	
-	device->CreateCommittedResource(&heapProperties, D3D12_HEAP_FLAG_NONE, &resourceDesc, D3D12_RESOURCE_STATE_RENDER_TARGET, &clearValue, IID_PPV_ARGS(&resource));
-
-	
-	return resource;
+	//エラーが発生した場合止める
+	if (FAILED(hr))
+	{
+		if (errorBlob)
+		{
+			OutputDebugStringA(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
+			errorBlob->Release();
+		}
+		assert(false);
+	}
+	//生成したshaderBlobを返す
+	return shaderBlob;
 }
-*/
+
 
 
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) 
 {
-	//エンジンの初期化
+	// エンジンの初期化
 	KamataEngine::Initialize(L"LE3D_22_マスダ_アキヒロ_CG5");
-	
-	//DirectXCommonインスタンスを取得する
+
+	// DirectXCommonインスタンスを取得する
 	DirectXCommon* dxCommon = DirectXCommon::GetInstance();
 
-
-	#pragma region CompileShader関数の呼び出し
-
-	//頂点シェーダーの読み込みコンパイル
-	ID3DBlob* vsBlob = CompileShader(L"Resources/shaders/TestVS.hlsl", "vs_5_0");
-	assert(vsBlob != nullptr);
-
-	// ピクセルシェーダーの読み込みコンパイル
-	ID3DBlob* psBlob = CompileShader(L"Resources/shaders/TestPS.hlsl", "ps_5_0");
-	assert(psBlob != nullptr);
-
-
-
-	#pragma endregion
-
-
-
-	#pragma region レンダリングパイプライン(main.cpp-WinMain)
+#pragma region レンダリングパイプライン(main.cpp-WinMain)
 
 #pragma region DirectXCommonの管理の取得
 
 	// DirectXCommonクラスが管理している、ウインドウの高さと幅の値の取得
 	int32_t w = dxCommon->GetBackBufferWidth();
 	int32_t h = dxCommon->GetBackBufferHeight();
-	DebugText::GetInstance()->ConsolePrintf
-	(
-		std::format("width: {}, hieght: {}\n", w, h).c_str()
-	);
-	
+	DebugText::GetInstance()->ConsolePrintf(std::format("width: {}, hieght: {}\n", w, h).c_str());
+
 	// DirectXCommonクラスが管理している、コマンドリストの取得
 	ID3D12GraphicsCommandList* commandList = dxCommon->GetCommandList();
 
 #pragma endregion
-	
+
 #pragma region RootSignature作成
-	
-	//構造体にデータを用意する
+
+	// 構造体にデータを用意する
 	D3D12_ROOT_SIGNATURE_DESC descriptorRootSignature{};
 	descriptorRootSignature.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
 	ID3DBlob* signatureBlob = nullptr;
 	ID3DBlob* errorBlog = nullptr;
-	HRESULT hr = D3D12SerializeRootSignature
-	(
-	    &descriptorRootSignature, 
-		D3D_ROOT_SIGNATURE_VERSION_1,
-		&signatureBlob, &errorBlog
-	);
-	if (FAILED(false))
+	HRESULT hr = D3D12SerializeRootSignature(&descriptorRootSignature, D3D_ROOT_SIGNATURE_VERSION_1, &signatureBlob, &errorBlog);
+	if (FAILED(false)) 
 	{
-		DebugText::GetInstance()->ConsolePrintf
-		(
-		    reinterpret_cast<char*>(errorBlog->GetBufferPointer())
-		);
+		DebugText::GetInstance()->ConsolePrintf(reinterpret_cast<char*>(errorBlog->GetBufferPointer()));
 		assert(false);
 	}
-	//バイナリとともに生成
+	// バイナリとともに生成
 	ID3D12RootSignature* rootSignature = nullptr;
-	hr = dxCommon->GetDevice()->CreateRootSignature
-	(
-	    0, signatureBlob->GetBufferPointer(), 
-		signatureBlob->GetBufferSize(),
-		IID_PPV_ARGS(&rootSignature)
-	);
+	hr = dxCommon->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
 	assert(SUCCEEDED(hr));
 
 #pragma endregion
@@ -152,35 +100,52 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 #pragma region BlendState
 
 	D3D12_BLEND_DESC blendDesc{};
-	//全ての色要素を書き込む
+	// 全ての色要素を書き込む
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
 
 #pragma endregion
 
 #pragma region RasterizerState
 	D3D12_RASTERIZER_DESC rastarizerDesc{};
-	//裏面(反時計回り)をカリング
+	// 裏面(反時計回り)をカリング
 	rastarizerDesc.CullMode = D3D12_CULL_MODE_BACK;
-	//塗りつぶしモードをソリッドにする
+	// 塗りつぶしモードをソリッドにする
 	//(ワイヤーフレームなら D3D12_FILL_MODE_WiREFRAME)
 	rastarizerDesc.FillMode = D3D12_FILL_MODE_SOLID;
 #pragma endregion
 
+
+
+#pragma region VertexShaderをコンパイルする
+	
+	ID3DBlob* vsBlob = CompileShader(L"Resources/shaders/TestVS.hlsl", "vs_5_0");
+	assert(vsBlob != nullptr);
+	
+#pragma endregion
+
+#pragma region PixelShaderをコンパイルする
+	ID3DBlob* psBlob = CompileShader(L"Resources/shaders/TestPS.hlsl", "ps_5_0");
+	assert(psBlob != nullptr);
+	
+#pragma endregion
+
+
+
 #pragma region PSO(PixelShaderObject)の生成
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicPiplineStateDesc{};
-	graphicPiplineStateDesc.pRootSignature = rootSignature;//RootSignature
-	graphicPiplineStateDesc.InputLayout = inputLayoutDesc;//InputLayout
-	graphicPiplineStateDesc.VS = {vsBlob->GetBufferPointer(), vsBlob->GetBufferSize()};//VertexShader
-	graphicPiplineStateDesc.PS = {psBlob->GetBufferPointer(), psBlob->GetBufferSize()};//PixelShader
-	graphicPiplineStateDesc.BlendState = blendDesc;//BlendState
-	graphicPiplineStateDesc.RasterizerState = rastarizerDesc;//Rasterizer
+	graphicPiplineStateDesc.pRootSignature = rootSignature;                             // RootSignature
+	graphicPiplineStateDesc.InputLayout = inputLayoutDesc;                              // InputLayout
+	graphicPiplineStateDesc.VS = {vsBlob->GetBufferPointer(), vsBlob->GetBufferSize()}; // VertexShader
+	graphicPiplineStateDesc.PS = {psBlob->GetBufferPointer(), psBlob->GetBufferSize()}; // PixelShader
+	graphicPiplineStateDesc.BlendState = blendDesc;                                     // BlendState
+	graphicPiplineStateDesc.RasterizerState = rastarizerDesc;                           // Rasterizer
 
-	//書き込むRTVの情報
-	//1つのRTVに書き込む(2つ同時も可能)
+	// 書き込むRTVの情報
+	// 1つのRTVに書き込む(2つ同時も可能)
 	graphicPiplineStateDesc.NumRenderTargets = 1;
 	graphicPiplineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
-	//利用するトポロジー(形状)のタイプ 三角形
+	// 利用するトポロジー(形状)のタイプ 三角形
 	//         []
 	//        [][]
 	//       [][][]
@@ -192,16 +157,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	// [][][][][][][][][]
 	//[][][][][][][][][][]
 	graphicPiplineStateDesc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-	//どのように画面に色を打ち込むのかの設定
+	// どのように画面に色を打ち込むのかの設定
 	graphicPiplineStateDesc.SampleDesc.Count = 1;
 	graphicPiplineStateDesc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
-	//準備完了、POSを生成
+	// 準備完了、POSを生成
 	ID3D12PipelineState* graphicPiplineState = nullptr;
-	hr = dxCommon->GetDevice()->CreateGraphicsPipelineState
-	(
-		&graphicPiplineStateDesc, 
-		IID_PPV_ARGS(&graphicPiplineState)
-	);
+	hr = dxCommon->GetDevice()->CreateGraphicsPipelineState(&graphicPiplineStateDesc, IID_PPV_ARGS(&graphicPiplineState));
 	assert(SUCCEEDED(hr));
 
 #pragma endregion
@@ -209,185 +170,99 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 #pragma region VertexResourceを生成する
 
 	D3D12_HEAP_PROPERTIES uploadHeapProperties{};
-	//CPUから書き込むヒープ
+	// CPUから書き込むヒープ
 	uploadHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
-	//頂点リソースの設定
+	// 頂点リソースの設定
 	D3D12_RESOURCE_DESC vertexResourceDesc{};
 	// バッファ
 	vertexResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
 	// リソースのサイズ(三角形->Vector4を3頂点分)
 	vertexResourceDesc.Width = sizeof(Vector4) * 3;
-	//バッファの場合はこれらは1にする決まり
+	// バッファの場合はこれらは1にする決まり
 	vertexResourceDesc.Height = 1;
 	vertexResourceDesc.DepthOrArraySize = 1;
 	vertexResourceDesc.MipLevels = 1;
 	vertexResourceDesc.SampleDesc.Count = 1;
 	// バッファの場合はこれにする決まり
 	vertexResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-	//実際に頂点リソースを生成する
+	// 実際に頂点リソースを生成する
 	ID3D12Resource* vertexResource = nullptr;
-	hr = dxCommon->GetDevice()->CreateCommittedResource
-	(
-	    &uploadHeapProperties,
-		D3D12_HEAP_FLAG_NONE, 
-		&vertexResourceDesc,
-		D3D12_RESOURCE_STATE_GENERIC_READ, 
-		nullptr, IID_PPV_ARGS(&vertexResource)
-	);
+	hr = dxCommon->GetDevice()->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE, &vertexResourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&vertexResource));
 	assert(SUCCEEDED(hr));
 
-
 #pragma endregion
-
-#pragma endregion
-
-
-
-
-
-
-
-
-
-
-
-	#pragma region 三角形
 
 #pragma region VertexBufferViewを作成する
 	D3D12_VERTEX_BUFFER_VIEW vertexBufferView{};
-	//リソースの先頭アドレスから使う
+	// リソースの先頭アドレスから使う
 	vertexBufferView.BufferLocation = vertexResource->GetGPUVirtualAddress();
-	//使用するリソースのサイズは頂点3つ分のサイズ
+	// 使用するリソースのサイズは頂点3つ分のサイズ
 	vertexBufferView.SizeInBytes = sizeof(Vector4) * 3;
-	//1つの頂点のサイズ
+	// 1つの頂点のサイズ
 	vertexBufferView.StrideInBytes = sizeof(Vector4);
 #pragma endregion
 
 #pragma region 頂点リソースにデータを書き込む
-	
+
 	Vector4* vertexData = nullptr;
-	vertexResource->Map
-	(
-		0, nullptr,
-		reinterpret_cast<void**>(&vertexData)
-	);
-	//左下
+	vertexResource->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
+	// 左下
 	vertexData[0] = {-0.5f, -0.5f, 0.0f, 1.0f};
-	//上
-	vertexData[1] = { 0.0f,  0.5f, 0.0f, 1.0f};
-	//右下
-	vertexData[2] = { 0.5f, -0.5f, 0.0f, 1.0f};
-	//頂点リソースのマップを解除する
+	// 上
+	vertexData[1] = {0.0f, 0.5f, 0.0f, 1.0f};
+	// 右下
+	vertexData[2] = {0.5f, -0.5f, 0.0f, 1.0f};
+	// 頂点リソースのマップを解除する
 	vertexResource->Unmap(0, nullptr);
 
 #pragma endregion
 
 #pragma endregion
-	
 
-	//メインループ
+	// メインループ
 	while (true)
 	{
-		//エンジンの更新
+		// エンジンの更新
 		if (KamataEngine::Update())
 		{
 			break;
 		}
 
-		//描画開始
+		// 描画開始
 		dxCommon->PreDraw();
 
-		
-		//コマンドを積む
-		//RootSignatureの設定
+#pragma region 三角形の描画
+		// コマンドを積む
+		// RootSignatureの設定
 		commandList->SetGraphicsRootSignature(rootSignature);
-		//PSOの設定
+		// PSOの設定
 		commandList->SetPipelineState(graphicPiplineState);
-		
-
-
-
-
-
-
-
-
-		#pragma region 三角形の描画
-		//VBVの設定
+		// VBVの設定
 		commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
-		//トポロジーの設定
+		// トポロジーの設定
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-		//頂点数、インデックス数、インデックスの開始位置、インデックスのオフセット
+		// 頂点数、インデックス数、インデックスの開始位置、インデックスのオフセット
 		commandList->DrawInstanced(3, 1, 0, 0);
 
-		#pragma endregion
-
-
-
-
-
-
-
-
-
-
+#pragma endregion
 
 		// 描画終了
 		dxCommon->PostDraw();
 	}
 
-
-
-	#pragma region 解放処理
+#pragma region 解放処理
 	//->Release();
 	vertexResource->Release();
 	graphicPiplineState->Release();
 	signatureBlob->Release();
-
+	
 	vsBlob->Release();
 	psBlob->Release();
 
-	#pragma endregion
+#pragma endregion
 
-
-
-
-
-	//エンジンの終了処理
+	// エンジンの終了処理
 	KamataEngine::Finalize();
 
-
 	return 0;
-}
-
-
-//シェーダーコンパイル関数
-
-ID3DBlob* CompileShader(const std::wstring& filePath,const std::string& shaderModel)
-{ 
-	ID3DBlob* shaderBlob = nullptr;
-	ID3DBlob* errorBlob = nullptr;
-
-	HRESULT hr = D3DCompileFromFile
-	(
-	    filePath.c_str(),                                //シェーダーファイル名
-		nullptr,                                        
-		D3D_COMPILE_STANDARD_FILE_INCLUDE,               //インクルード可能にする
-		"main", shaderModel.c_str(),                     //エントリーポイント名、シェーダーモデル指定
-		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION, //デバッグ用設定
-		0, &shaderBlob, &errorBlob
-	);
-
-	//エラーが発生した場合、止める
-	if (FAILED(hr))
-	{
-		if (errorBlob)
-		{
-			OutputDebugStringA(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			errorBlob->Release();
-		}
-		assert(false);
-	}
-	//生成したshaderBlobを返す
-	return shaderBlob;
 }
