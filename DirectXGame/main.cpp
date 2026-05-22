@@ -1,44 +1,11 @@
 #include <Windows.h>
 #include"KamataEngine.h"
-#include"d3dcompiler.h"
+
+#include"Shader.h"
+
+
 
 using namespace KamataEngine;
-
-
-//シェーダーコンパイル関数
-ID3DBlob* CompileShader(const std::wstring& filePath, const std::string& shaderModel)
-{
-	ID3DBlob* shaderBlob = nullptr;
-	ID3DBlob* errorBlob = nullptr;
-
-	HRESULT hr = D3DCompileFromFile
-	(
-		//シェーダーファイル名
-	    filePath.c_str(),
-		nullptr, 
-		//インクルード可能にする
-		D3D_COMPILE_STANDARD_FILE_INCLUDE,
-		//エントリーポイント名
-		"main", shaderModel.c_str(), 
-		//デバッグ用設定
-		D3DCOMPILE_DEBUG | D3DCOMPILE_SKIP_OPTIMIZATION,
-		0, &shaderBlob, &errorBlob
-	);
-
-	//エラーが発生した場合止める
-	if (FAILED(hr))
-	{
-		if (errorBlob)
-		{
-			OutputDebugStringA(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-			errorBlob->Release();
-		}
-		assert(false);
-	}
-	//生成したshaderBlobを返す
-	return shaderBlob;
-}
-
 
 
 
@@ -118,15 +85,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 #pragma region VertexShaderをコンパイルする
 	
-	ID3DBlob* vsBlob = CompileShader(L"Resources/shaders/TestVS.hlsl", "vs_5_0");
-	assert(vsBlob != nullptr);
 	
+
+	Shader vs;
+	vs.Load(L"Resources/shaders/TestVS.hlsl", "vs_5_0");
+	assert(vs.GetBlob() != nullptr);
+
+
 #pragma endregion
 
 #pragma region PixelShaderをコンパイルする
-	ID3DBlob* psBlob = CompileShader(L"Resources/shaders/TestPS.hlsl", "ps_5_0");
-	assert(psBlob != nullptr);
 	
+
+	Shader ps;
+	ps.Load(L"Resources/shaders/TestPS.hlsl", "ps_5_0");
+	assert(ps.GetBlob() != nullptr);
+
 #pragma endregion
 
 
@@ -136,8 +110,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicPiplineStateDesc{};
 	graphicPiplineStateDesc.pRootSignature = rootSignature;                             // RootSignature
 	graphicPiplineStateDesc.InputLayout = inputLayoutDesc;                              // InputLayout
-	graphicPiplineStateDesc.VS = {vsBlob->GetBufferPointer(), vsBlob->GetBufferSize()}; // VertexShader
-	graphicPiplineStateDesc.PS = {psBlob->GetBufferPointer(), psBlob->GetBufferSize()}; // PixelShader
+	graphicPiplineStateDesc.VS = {vs.GetBlob()->GetBufferPointer(), vs.GetBlob()->GetBufferSize()}; // VertexShader
+	graphicPiplineStateDesc.PS = {ps.GetBlob()->GetBufferPointer(), ps.GetBlob()->GetBufferSize()}; // PixelShader
 	graphicPiplineStateDesc.BlendState = blendDesc;                                     // BlendState
 	graphicPiplineStateDesc.RasterizerState = rastarizerDesc;                           // Rasterizer
 
@@ -256,9 +230,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	graphicPiplineState->Release();
 	signatureBlob->Release();
 	
-	vsBlob->Release();
-	psBlob->Release();
-
 #pragma endregion
 
 	// エンジンの終了処理
