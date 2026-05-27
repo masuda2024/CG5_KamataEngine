@@ -4,7 +4,6 @@
 #include"Shader.h"
 
 
-
 using namespace KamataEngine;
 
 
@@ -88,8 +87,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	
 
 	Shader vs;
-	vs.Load(L"Resources/shaders/TestVS.hlsl", "vs_5_0");
-	assert(vs.GetBlob() != nullptr);
+	vs.LoadDxc(L"Resources/shaders/TestVS.hlsl", L"vs_6_0");
+	assert(vs.GetDxcBlob() != nullptr);
 
 
 #pragma endregion
@@ -98,8 +97,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	
 
 	Shader ps;
-	ps.Load(L"Resources/shaders/TestPS.hlsl", "ps_5_0");
-	assert(ps.GetBlob() != nullptr);
+	ps.LoadDxc(L"Resources/shaders/TestPS.hlsl", L"ps_6_0");
+	assert(ps.GetDxcBlob() != nullptr);
 
 #pragma endregion
 
@@ -110,8 +109,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicPiplineStateDesc{};
 	graphicPiplineStateDesc.pRootSignature = rootSignature;                             // RootSignature
 	graphicPiplineStateDesc.InputLayout = inputLayoutDesc;                              // InputLayout
-	graphicPiplineStateDesc.VS = {vs.GetBlob()->GetBufferPointer(), vs.GetBlob()->GetBufferSize()}; // VertexShader
-	graphicPiplineStateDesc.PS = {ps.GetBlob()->GetBufferPointer(), ps.GetBlob()->GetBufferSize()}; // PixelShader
+	graphicPiplineStateDesc.VS = {vs.GetDxcBlob()->GetBufferPointer(), vs.GetDxcBlob()->GetBufferSize()}; // VertexShader
+	graphicPiplineStateDesc.PS = {ps.GetDxcBlob()->GetBufferPointer(), ps.GetDxcBlob()->GetBufferSize()}; // PixelShader
 	graphicPiplineStateDesc.BlendState = blendDesc;                                     // BlendState
 	graphicPiplineStateDesc.RasterizerState = rastarizerDesc;                           // Rasterizer
 
