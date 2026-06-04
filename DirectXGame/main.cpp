@@ -5,7 +5,7 @@
 #include"RootSignature.h"
 #include"PipelineState.h"
 #include"VertexBuffer.h"
-
+#include"IndexBuffer.h"
 
 
 using namespace KamataEngine;
@@ -109,12 +109,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	#pragma endregion
 
 
-	
 
-
-
-
-#pragma region レンダリングパイプライン(main.cpp-WinMain)
+	#pragma region レンダリングパイプライン(main.cpp-WinMain)
 
 
 	//RootSignature作成
@@ -131,39 +127,71 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	ps.LoadDxc(L"Resources/shaders/TestPS.hlsl", L"ps_6_0");
 	assert(ps.GetDxcBlob() != nullptr);
 
-
-
-
 	//PipelineStateの作成
 	PipelineState pipelineState;
 	SetupPipelineState(pipelineState, rs, vs, ps);
 	
 
+#pragma endregion
+
+
+
+
+	#pragma region 頂点リソースにデータを書き込む
+
+	struct VertexData
+	{
+		Vector4 position;
+	};
+
+	VertexData vertices[] = 
+	{
+	    {  0.0f,   3.5f,  0.0f, 1.0f}, // 上
+	    {  3.5f,  -3.5f,  0.0f, 1.0f}, // 左下
+	    { -3.5f,  -3.5f,  0.0f, 1.0f}, // 右下
+	};
 
 
 	//VertexResource,VertexBufferViewを生成する
 	VertexBuffer vb;
 	vb.Create(sizeof(Vector4) * 3, sizeof(Vector4));
+	VertexData* pGpuVertices = nullptr;
+	vb.Get()->Map(0, nullptr, reinterpret_cast<void**>(&pGpuVertices));
+	for (int i = 0; i < _countof(vertices); ++i) 
+	{
+		pGpuVertices[i] = vertices[i];
+	}
+
+
+
+	//頂点インデックスデータの準備
+	uint16_t indices[] = {0, 1, 2};
+	
+	
+	IndexBuffer ib;
+	ib.Create(sizeof(indices), sizeof(indices[0]));
+	
+	// 頂点インデックスにデータを書き込む
+	uint16_t* pGpuIndices = nullptr;
+	ib.Get()->Map(0, nullptr, reinterpret_cast<void**>(&pGpuIndices));
+	for (int i = 0; i < _countof(indices); ++i)
+	{
+		pGpuIndices[i] = indices[i];
+	}
+
+
+
+	
+	#pragma endregion
 
 
 
 
-#pragma region 頂点リソースにデータを書き込む
 
-	Vector4* vertexData = nullptr;
-	vb.Get()->Map(0, nullptr, reinterpret_cast<void**>(&vertexData));
-	// 左下
-	vertexData[0] = {-0.5f, -0.5f, 0.0f, 1.0f};
-	// 上
-	vertexData[1] = {0.0f, 0.5f, 0.0f, 1.0f};
-	// 右下
-	vertexData[2] = {0.5f, -0.5f, 0.0f, 1.0f};
-	// 頂点リソースのマップを解除する
-	//vertexResource->Unmap(0, nullptr);
 
-#pragma endregion
 
-#pragma endregion
+
+
 
 	// メインループ
 	while (true)
@@ -185,12 +213,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		commandList->SetPipelineState(pipelineState.Get());
 		// VBVの設定
 		commandList->IASetVertexBuffers(0, 1, vb.GetView());
+		
+		commandList->IASetIndexBuffer(ib.GetView());
+		
 		// トポロジーの設定
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		
 		
 		// 頂点数、インデックス数、インデックスの開始位置、インデックスのオフセット
-		commandList->DrawInstanced(3, 1, 0, 0);
+		//commandList->DrawInstanced(3, 1, 0, 0);
+
+		commandList->DrawIndexedInstanced(_countof(indices), 1, 0, 0, 0);
 
 #pragma endregion
 

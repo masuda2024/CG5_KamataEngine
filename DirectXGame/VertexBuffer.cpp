@@ -10,7 +10,6 @@ using namespace KamataEngine;
 void VertexBuffer::Create(const UINT size, const UINT stride)
 {
 	//クラス内でdxCommonを利用するために追加
-	//CPUから書き込むヒープ
 	DirectXCommon* dxCommon = DirectXCommon::GetInstance();
 
 	//頂点リソースの生成
