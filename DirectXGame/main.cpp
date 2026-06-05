@@ -134,7 +134,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 #pragma endregion
 
-
+	
 
 
 	#pragma region 頂点リソースにデータを書き込む
@@ -146,31 +146,40 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 	VertexData vertices[] = 
 	{
-	    {  0.0f,   3.5f,  0.0f, 1.0f}, // 上
-	    {  3.5f,  -3.5f,  0.0f, 1.0f}, // 左下
-	    { -3.5f,  -3.5f,  0.0f, 1.0f}, // 右下
+	   
+	   
+		{{-1.0f, 1.0f, 0.0f, 1.0f}},  // 0: 左上
+	    {{1.0f, 1.0f, 0.0f, 1.0f}},   // 1: 右上
+	    {{-1.0f, -1.0f, 0.0f, 1.0f}}, // 2: 左下
+	    {{1.0f, -1.0f, 0.0f, 1.0f}},  // 3: 右下
+
+
 	};
 
+	
 
 	//VertexResource,VertexBufferViewを生成する
 	VertexBuffer vb;
-	vb.Create(sizeof(Vector4) * 3, sizeof(Vector4));
+	vb.Create(sizeof(vertices)*3, sizeof(vertices[0]));
 	VertexData* pGpuVertices = nullptr;
 	vb.Get()->Map(0, nullptr, reinterpret_cast<void**>(&pGpuVertices));
 	for (int i = 0; i < _countof(vertices); ++i) 
 	{
 		pGpuVertices[i] = vertices[i];
 	}
-
+	
 
 
 	//頂点インデックスデータの準備
-	uint16_t indices[] = {0, 1, 2};
+	uint16_t indices[] = 
+	{
+		0, 1, 2, 
+		1, 3, 2
+	};
 	
 	
 	IndexBuffer ib;
 	ib.Create(sizeof(indices), sizeof(indices[0]));
-	
 	// 頂点インデックスにデータを書き込む
 	uint16_t* pGpuIndices = nullptr;
 	ib.Get()->Map(0, nullptr, reinterpret_cast<void**>(&pGpuIndices));
@@ -183,9 +192,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 	
 	#pragma endregion
-
-
-
+	
 
 
 
@@ -221,7 +228,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		
 		
 		// 頂点数、インデックス数、インデックスの開始位置、インデックスのオフセット
-		//commandList->DrawInstanced(3, 1, 0, 0);
+		//commandList->DrawInstanced(6, 1, 0, 0);
 
 		commandList->DrawIndexedInstanced(_countof(indices), 1, 0, 0, 0);
 
