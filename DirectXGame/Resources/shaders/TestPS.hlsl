@@ -4,7 +4,7 @@ float4 main() : SV_TARGET
 	return float4(1.0f, 1.0f, 1.0f, 1.0f);
 }
 */
-
+#include "Test.hlsli"
 
 
 struct PixelShaderOutput
@@ -12,9 +12,11 @@ struct PixelShaderOutput
     float32_t4 color : SV_TARGET0;
 };
 
-PixelShaderOutput main()
+PixelShaderOutput main(VertexShaderOutput input)
 {
     PixelShaderOutput output;
-    output.color = float32_t4(1.0f, 1.0f, 1.0f, 1.0f);
+    float32_t2 uv = input.texcoord.xy;
+    
+    output.color = float32_t4(uv.x, uv.y, 0.0f, 1.0f);
     return output;
 }
