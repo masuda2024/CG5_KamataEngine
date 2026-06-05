@@ -146,14 +146,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 	VertexData vertices[] = 
 	{
-	   
-	   
 		{{-1.0f, 1.0f, 0.0f, 1.0f}},  // 0: 左上
 	    {{1.0f, 1.0f, 0.0f, 1.0f}},   // 1: 右上
 	    {{-1.0f, -1.0f, 0.0f, 1.0f}}, // 2: 左下
 	    {{1.0f, -1.0f, 0.0f, 1.0f}},  // 3: 右下
-
-
 	};
 
 	
