@@ -1,5 +1,7 @@
 #include "Shader.h"
 #include <d3dcompiler.h>
+#include <dxcapi.h>
+
 #pragma comment(lib, "dxcompiler.lib")
 #include <cassert>
 #include "MiscUtility.h"
@@ -118,7 +120,7 @@ void Shader::LoadDxc(const std::wstring& filePath, const std::wstring& shaderMod
 
 	// 3.警告・エラーがでていないか確認する
 	IDxcBlobUtf8* shaderError = nullptr;
-	IDxcBlobWide* nameBlob = nullptr;
+	IDxcBlobUtf16* nameBlob = nullptr;
 	shaderResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&shaderError), &nameBlob);
 	if (shaderError != nullptr && shaderError->GetStringLength() != 0)
 	{

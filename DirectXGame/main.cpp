@@ -6,7 +6,7 @@
 #include"PipelineState.h"
 #include"VertexBuffer.h"
 #include"IndexBuffer.h"
-
+#include"WorldTransformEx.h"
 
 using namespace KamataEngine;
 
@@ -402,6 +402,22 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 
 
+	#pragma region 被写体の準備
+	
+	//被写体の準備
+	Model* model = Model::CreateFromOBJ("cube");
+
+	WorldTransformEx worldTransform;
+	worldTransform.Initialize();
+	worldTransform.scale_ = Vector3(1.0f, 1.0f, 1.0f);
+
+	//カメラの準備
+	Camera camera;
+	camera.Initialize();
+	camera.translation_ = Vector3(0.0f, 2.0f, -10.0f);
+
+	#pragma endregion
+
 	// メインループ
 	while (true)
 	{
@@ -412,8 +428,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		}
 
 		
+		worldTransform.rotation_.y += 0.005f;
+		worldTransform.UpdateMatrix();
 
-
+		camera.UpdateMatrix();
+		
 
 		#pragma region リソースバリアSRVからRTV
 
@@ -443,6 +462,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		viewport.MaxDepth = 1.0f;//深度の最大値
 
 		commandList->RSSetViewports(1, &viewport);
+
         #pragma endregion
 
 		#pragma region シザリング矩形
@@ -455,10 +475,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 		commandList->RSSetScissorRects(1, &scissorRect);
         #pragma endregion
-		
 
-
-		
 		
 		
 		//全画面クリア
@@ -466,12 +483,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		//指定した深度で画面全体をクリアする
 		commandList->ClearDepthStencilView(dsvHandleCPU, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
-		
-		
-		#pragma region 3Dシーン
 
-		#pragma endregion
-		
+		#pragma region 3D
+
+		Model::PreDraw();
+
+		model->Draw(worldTransform, camera);
+
+		Model::PostDraw();
+
+        #pragma endregion
+
 		#pragma region リソースバリアRTVとSRV
 
 		barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;                       //TrabsitionBarrierの設定
@@ -485,10 +507,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
         #pragma endregion
 
-		
+
+
 		// 描画開始
 		dxCommon->PreDraw();
+
+
+
 		#pragma region コマンド 
+		
 		// コマンドを積む
 		// RootSignatureの設定
 		commandList->SetGraphicsRootSignature(rs.Get());
@@ -503,6 +530,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		// トポロジーの設定
 		commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		
+
+
 		//使用するディスクリプタヒープの設定
 		commandList->SetDescriptorHeaps(srvDescriptorHeap->GetDesc().NumDescriptors,&srvDescriptorHeap);
 		//SRVのDescriptorTableの先頭を設定
@@ -510,9 +539,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 		#pragma endregion
 
-
+		
 
 		#pragma region 三角形の描画
+		
 		// 頂点数、インデックス数、インデックスの開始位置、インデックスのオフセット
 		//commandList->DrawInstanced(6, 1, 0, 0);
 
@@ -521,13 +551,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		#pragma endregion
 
 
+		
+
 
 		// 描画終了
 		dxCommon->PostDraw();
 	}
 
-#pragma region 解放処理
+	#pragma region 解放処理
 	
+	delete model;
+
 	renderTextureResource->Release();
 	srvDescriptorHeap->Release();
 	rtvDescriptorHeap->Release();
@@ -535,7 +569,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	depthStencilResource->Release();
 	dsvDescriptorHeap->Release();
 
-#pragma endregion
+	#pragma endregion
 
 	// エンジンの終了処理
 	KamataEngine::Finalize();
