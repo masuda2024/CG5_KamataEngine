@@ -404,12 +404,49 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 	#pragma region 被写体の準備
 	
+		#pragma region Cube
+
 	//被写体の準備
 	Model* model = Model::CreateFromOBJ("cube");
 
 	WorldTransformEx worldTransform;
 	worldTransform.Initialize();
+	worldTransform.translation_ = Vector3(0.0f, 0.5f, 0.0f);
 	worldTransform.scale_ = Vector3(1.0f, 1.0f, 1.0f);
+
+		#pragma endregion
+
+		#pragma region Toilet
+
+	// 被写体の準備
+	Model* M_Toilet = Model::CreateFromOBJ("Toilet");
+
+	WorldTransformEx WT_Toilet;
+	WT_Toilet.Initialize();
+	WT_Toilet.translation_ = Vector3(0.0f, 2.5f, 0.0f);
+	WT_Toilet.scale_ = Vector3(1.0f, 1.0f, 1.0f);
+
+        #pragma endregion
+
+
+		#pragma region Ground
+
+	// 被写体の準備
+	Model* M_Ground = Model::CreateFromOBJ("Ground");
+
+	WorldTransformEx WT_Ground;
+	WT_Ground.Initialize();
+	WT_Ground.translation_ = Vector3(0.0f, 0.0f, 0.0f);
+	WT_Ground.scale_ = Vector3(2.0f, 1.0f, 2.0f);
+        
+		#pragma endregion
+
+
+
+	
+
+
+
 
 	//カメラの準備
 	Camera camera;
@@ -417,6 +454,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	camera.translation_ = Vector3(0.0f, 2.0f, -10.0f);
 
 	#pragma endregion
+
+
+
+
+	uint32_t ON_DebugCamera = false;
+	uint32_t OFF_DebugCamera = true;
+	
+	
 
 	// メインループ
 	while (true)
@@ -427,9 +472,102 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 			break;
 		}
 
-		
-		worldTransform.rotation_.y += 0.005f;
+	
+
+
+		#pragma region 被写体の更新
+		//cube
+		//worldTransform.rotation_.y += 0.005f;
 		worldTransform.UpdateMatrix();
+
+		//Toilet
+		//WT_Toilet.rotation_.y += 0.005f;
+		WT_Toilet.UpdateMatrix();
+
+
+
+		//Ground
+		WT_Ground.UpdateMatrix();
+
+		#pragma endregion
+
+		#pragma region デバックカメラ
+		
+		if (Input::GetInstance()->TriggerKey(DIK_0))
+		{
+			ON_DebugCamera = (ON_DebugCamera == false);
+			OFF_DebugCamera = (ON_DebugCamera == false);
+		}
+		if (ON_DebugCamera)
+		{
+			#pragma region 回転
+			if (Input::GetInstance()->PushKey(DIK_LEFT))
+			{
+				camera.rotation_.y -= 0.005f;
+			}
+			if (Input::GetInstance()->PushKey(DIK_RIGHT)) 
+			{
+				camera.rotation_.y += 0.005f;
+			}
+
+			if (Input::GetInstance()->PushKey(DIK_UP))
+			{
+				camera.rotation_.x -= 0.005f;
+			}
+			if (Input::GetInstance()->PushKey(DIK_DOWN))
+			{
+				camera.rotation_.x += 0.005f;
+			}
+			#pragma endregion
+
+			#pragma region 移動
+			if (Input::GetInstance()->PushKey(DIK_A))
+			{
+				camera.translation_.x -= 0.05f;
+			}
+			if (Input::GetInstance()->PushKey(DIK_D))
+			{
+				camera.translation_.x += 0.05f;
+			}
+
+			if (Input::GetInstance()->PushKey(DIK_E)) 
+			{
+				camera.translation_.y += 0.05f;
+			}
+			if (Input::GetInstance()->PushKey(DIK_Q))
+			{
+				camera.translation_.y -= 0.05f;
+			}
+
+			if (Input::GetInstance()->PushKey(DIK_W)) 
+			{
+				camera.translation_.z += 0.05f;
+			}
+			if (Input::GetInstance()->PushKey(DIK_S))
+			{
+				camera.translation_.z -= 0.05f;
+			}
+			#pragma endregion
+			//リセット
+			if (Input::GetInstance()->TriggerKey(DIK_R))
+			{
+				camera.rotation_.x = 0.0f;
+				camera.rotation_.y = 0.0f;
+				camera.rotation_.z = 0.0f;
+				camera.translation_.x = 0.0f;
+				camera.translation_.y = 2.5f;
+				camera.translation_.z = -10.0f;
+			}
+		}
+
+		#pragma endregion
+
+
+
+
+
+
+
 
 		camera.UpdateMatrix();
 		
@@ -484,11 +622,16 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 		commandList->ClearDepthStencilView(dsvHandleCPU, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
 
 
-		#pragma region 3D
+		#pragma region 3Dモデル描画
 
 		Model::PreDraw();
 
 		model->Draw(worldTransform, camera);
+
+		//M_Toilet->Draw(WT_Toilet, camera);
+
+
+		M_Ground->Draw(WT_Ground, camera);
 
 		Model::PostDraw();
 
@@ -561,6 +704,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	#pragma region 解放処理
 	
 	delete model;
+
+	delete M_Toilet;
+
+	delete M_Ground;
 
 	renderTextureResource->Release();
 	srvDescriptorHeap->Release();

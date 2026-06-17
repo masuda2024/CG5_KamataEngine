@@ -6,6 +6,8 @@ float4 main() : SV_TARGET
 */
 #include "Test.hlsli"
 
+
+
 Texture2D<float32_t4> gTexture : register(t0); //SRV     register => t
 SamplerState fSampler : register(s0);          //Sampler register => s
 
@@ -25,12 +27,18 @@ PixelShaderOutput main(VertexShaderOutput input)
     
     //output.color = float32_t4(1.0f, 0.0f, 0.0f, 1.0f);
     
-    //output.color = 1 - textureColor;
     //output.color.a = 1.0f;
     
-    //GrayScale
+    
+    
+    
+    //カラー
+    //output.color = textureColor;
+    
+    //グレースケール
     float32_t value = dot(textureColor.rgb, float32_t3(0.2125f, 0.7154f, 0.0721f));
     output.color = float32_t4(value, value, value, textureColor.a);
+    
     
    
     return output;
