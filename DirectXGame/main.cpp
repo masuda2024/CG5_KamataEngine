@@ -416,47 +416,36 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 		#pragma endregion
 
-		#pragma region Toilet
+		
+
+		
+
+		#pragma region Terrain
+
 
 	// 被写体の準備
-	Model* M_Toilet = Model::CreateFromOBJ("Toilet");
+	Model* M_terrain = Model::CreateFromOBJ("terrain");
 
-	WorldTransformEx WT_Toilet;
-	WT_Toilet.Initialize();
-	WT_Toilet.translation_ = Vector3(0.0f, 2.5f, 0.0f);
-	WT_Toilet.scale_ = Vector3(1.0f, 1.0f, 1.0f);
-
-        #pragma endregion
+	WorldTransformEx WT_terrain;
+	WT_terrain.Initialize();
+	WT_terrain.translation_ = Vector3(0.0f, 0.0f, 0.0f);
+	WT_terrain.scale_ = Vector3(2.0f, 1.0f, 2.0f);
 
 
-		#pragma region Ground
-
-	// 被写体の準備
-	Model* M_Ground = Model::CreateFromOBJ("Ground");
-
-	WorldTransformEx WT_Ground;
-	WT_Ground.Initialize();
-	WT_Ground.translation_ = Vector3(0.0f, 0.0f, 0.0f);
-	WT_Ground.scale_ = Vector3(2.0f, 1.0f, 2.0f);
-        
 		#pragma endregion
+	
+
 
 
 
 	
-
-
+	#pragma endregion
 
 
 	//カメラの準備
 	Camera camera;
 	camera.Initialize();
 	camera.translation_ = Vector3(0.0f, 2.0f, -10.0f);
-
-	#pragma endregion
-
-
-
 
 	uint32_t ON_DebugCamera = false;
 	uint32_t OFF_DebugCamera = true;
@@ -477,18 +466,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 		#pragma region 被写体の更新
 		//cube
-		//worldTransform.rotation_.y += 0.005f;
+		worldTransform.rotation_.y += 0.005f;
 		worldTransform.UpdateMatrix();
 
-		//Toilet
-		//WT_Toilet.rotation_.y += 0.005f;
-		WT_Toilet.UpdateMatrix();
+		
 
 
 
-		//Ground
-		WT_Ground.UpdateMatrix();
-
+		
+		WT_terrain.UpdateMatrix();
 		#pragma endregion
 
 		#pragma region デバックカメラ
@@ -628,11 +614,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 
 		model->Draw(worldTransform, camera);
 
-		//M_Toilet->Draw(WT_Toilet, camera);
 
-
-		M_Ground->Draw(WT_Ground, camera);
-
+		
+		M_terrain->Draw(WT_terrain, camera);
 		Model::PostDraw();
 
         #pragma endregion
@@ -705,9 +689,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	
 	delete model;
 
-	delete M_Toilet;
+	
+	
 
-	delete M_Ground;
+	delete M_terrain;
+
+
+
+
 
 	renderTextureResource->Release();
 	srvDescriptorHeap->Release();
