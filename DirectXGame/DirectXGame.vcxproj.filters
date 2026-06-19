@@ -94,6 +94,7 @@
       <Filter>シェーダー ファイル</Filter>
     </None>
     <None Include="Resources\shaders\Test.hlsli" />
+    <None Include="ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Shader.h">

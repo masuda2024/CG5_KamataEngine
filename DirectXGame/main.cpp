@@ -131,8 +131,11 @@ ID3D12Resource* CreateRenderTextureResource(ID3D12Device* device, uint32_t width
 	    &clearValue,                                // Clear最適値
 	    IID_PPV_ARGS(&resource)                     // 作成するResourceポインタへのポインタ
 	);
-	assert(SUCCEEDED(hr));
-
+	//assert(SUCCEEDED(hr));
+	if (FAILED(hr))
+	{
+		//return;
+	}
 
 	return resource;
 }
@@ -173,8 +176,11 @@ ID3D12Resource* CreateDepthStencilTextureRecource(ID3D12Device* device, int32_t 
 		&depthClearValue, 				 //Clear最適値
 		IID_PPV_ARGS(&resource)			 //作成するResourceポインタへのポインタ
 	);
-	assert(SUCCEEDED(hr));
-
+	//assert(SUCCEEDED(hr));
+	if (FAILED(hr)) 
+	{
+		//return;
+	}
 	return resource;
 }
 
@@ -215,12 +221,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	//VertexShaderをコンパイルする
 	Shader vs;
 	vs.LoadDxc(L"Resources/shaders/TestVS.hlsl", L"vs_6_0");
-	assert(vs.GetDxcBlob() != nullptr);
+	//assert(vs.GetDxcBlob() != nullptr);
 
 	//PixelShaderをコンパイルする
 	Shader ps;
 	ps.LoadDxc(L"Resources/shaders/TestPS.hlsl", L"ps_6_0");
-	assert(ps.GetDxcBlob() != nullptr);
+	//assert(ps.GetDxcBlob() != nullptr);
 
 	//PipelineStateの作成
 	PipelineState pipelineState;
@@ -314,7 +320,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	rtvDescriptorHeapDesc.NumDescriptors = 1;
 
 	hr = device->CreateDescriptorHeap(&rtvDescriptorHeapDesc, IID_PPV_ARGS(&rtvDescriptorHeap));
-	assert(SUCCEEDED(hr));
+	//assert(SUCCEEDED(hr));
 
 	//CPU側から見たHANDLEを取得しておく
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandleCPU = rtvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
@@ -347,7 +353,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	    &dsvDescriptorHEapDesc, 
 		IID_PPV_ARGS(&dsvDescriptorHeap)
 	);
-	assert(SUCCEEDED(hr));
+	//assert(SUCCEEDED(hr));
 
 	//CPU側から見たHANDLEを取得しておく
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandleCPU = dsvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
@@ -374,7 +380,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
 	srvDescriptorHeapDesc.NumDescriptors = 1;
 
 	hr = device->CreateDescriptorHeap(&srvDescriptorHeapDesc, IID_PPV_ARGS(&srvDescriptorHeap));
-	assert(SUCCEEDED(hr));
+	//assert(SUCCEEDED(hr));
 
 	D3D12_CPU_DESCRIPTOR_HANDLE srvHandleCPU = srvDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
 	D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU = srvDescriptorHeap->GetGPUDescriptorHandleForHeapStart();

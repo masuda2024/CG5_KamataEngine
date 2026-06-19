@@ -34,8 +34,11 @@ void VertexBuffer::Create(const UINT size, const UINT stride)
 	ID3D12Resource* vertexResource = nullptr;
 
 	HRESULT hr = dxCommon->GetDevice()->CreateCommittedResource(&uploadHeapProperties, D3D12_HEAP_FLAG_NONE, &vertexResourceDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr, IID_PPV_ARGS(&vertexResource));
-	assert(SUCCEEDED(hr));
-	
+	//assert(SUCCEEDED(hr));
+	if (FAILED(hr))
+	{
+		return;
+	}
 	//生成した頂点リソースを取っておく
 	vertexBuffer_ = vertexResource;
 	

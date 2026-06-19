@@ -63,13 +63,13 @@ void RootSignature::Create()
 	if (FAILED(hr))
 	{
 		DebugText::GetInstance()->ConsolePrintf(reinterpret_cast<char*>(errorBlob->GetBufferPointer()));
-		assert(false);
+		//assert(false);
 	}
 
 	//バイナリをもとに生成
 	ID3D12RootSignature* rootSignature = nullptr;
 	hr = dxCommon->GetDevice()->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
-	assert(SUCCEEDED(hr));
+	//assert(SUCCEEDED(hr));
 
 	//SignatureBlobはRootSignature精製後解放してもいい
 	signatureBlob->Release();

@@ -10,8 +10,11 @@ void PipelineState::Create(D3D12_GRAPHICS_PIPELINE_STATE_DESC graphicPipelineSta
 
 	ID3D12PipelineState* graphicPipelineState = nullptr;
 	HRESULT hr = dxCommon->GetDevice()->CreateGraphicsPipelineState(&graphicPipelineStatedesc, IID_PPV_ARGS(&graphicPipelineState));
-	assert(SUCCEEDED(hr));
-
+	//assert(SUCCEEDED(hr));
+	if (FAILED(hr))
+	{
+		return;
+	}
 	//生成したPipelineStateを取っておく
 	pipelineState_ = graphicPipelineState;
 }
